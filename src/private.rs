@@ -2,6 +2,7 @@
 //! that are conceptually private but must be technically public.
 
 #[doc(hidden)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub enum Entry<IT> {
     Used(IT),
     EmptyNext(usize),

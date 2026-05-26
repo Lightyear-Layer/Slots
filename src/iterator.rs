@@ -1,6 +1,7 @@
 use crate::private::Entry;
 
 /// Read-only iterator to access all occupied slots.
+#[derive(Debug)]
 pub struct Iter<'a, IT> {
     inner: core::slice::Iter<'a, Entry<IT>>,
 }
@@ -26,7 +27,24 @@ impl<'a, IT> Iterator for Iter<'a, IT> {
     }
 }
 
+impl<IT> Clone for Iter<'_, IT> {
+    fn clone(&self) -> Self {
+        Self {
+            inner: self.inner.clone(),
+        }
+    }
+}
+
+impl<IT> Default for Iter<'_, IT> {
+    fn default() -> Self {
+        Self {
+            inner: Default::default(),
+        }
+    }
+}
+
 /// Read-write iterator to access all occupied slots.
+#[derive(Debug)]
 pub struct IterMut<'a, IT> {
     inner: core::slice::IterMut<'a, Entry<IT>>,
 }
@@ -49,6 +67,14 @@ impl<'a, IT> Iterator for IterMut<'a, IT> {
             }
         }
         None
+    }
+}
+
+impl<IT> Default for IterMut<'_, IT> {
+    fn default() -> Self {
+        Self {
+            inner: Default::default(),
+        }
     }
 }
 
