@@ -131,6 +131,61 @@ pub struct Key<IT, const N: usize> {
     _item_marker: PhantomData<IT>,
 }
 
+impl<IT, const N: usize> Clone for Key<IT, N> {
+    fn clone(&self) -> Self {
+        Self {
+            #[cfg(feature = "runtime_checks")]
+            owner_id: self.owner_id.clone(),
+            index: self.index.clone(),
+            _item_marker: self._item_marker.clone(),
+        }
+    }
+}
+
+impl<IT, const N: usize> Copy for Key<IT, N> {}
+
+impl<IT, const N: usize> PartialEq for Key<IT, N> {
+    fn eq(&self, other: &Self) -> bool {
+        #[cfg(feature = "runtime_checks")]
+        let owner_id_partial_eq = self.owner_id == other.owner_id;
+        #[cfg(not(feature = "runtime_checks"))]
+        let owner_id_partial_eq = true;
+        owner_id_partial_eq && self.index == other.index
+    }
+}
+
+impl<IT, const N: usize> Eq for Key<IT, N> {}
+
+impl<IT, const N: usize> PartialOrd for Key<IT, N> {
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        #[cfg(feature = "runtime_checks")]
+        match self.owner_id.partial_cmp(&other.owner_id) {
+            Some(core::cmp::Ordering::Equal) => {}
+            ord => return ord,
+        }
+        self.index.partial_cmp(&other.index)
+    }
+}
+
+impl<IT, const N: usize> Ord for Key<IT, N> {
+    fn cmp(&self, other: &Self) -> core::cmp::Ordering {
+        #[cfg(feature = "runtime_checks")]
+        let owner_id_cmp = self.owner_id.cmp(&other.owner_id);
+        #[cfg(not(feature = "runtime_checks"))]
+        let owner_id_cmp = core::cmp::Ordering::Equal;
+        owner_id_cmp.then(self.index.cmp(&other.index))
+    }
+}
+
+impl<IT, const N: usize> core::hash::Hash for Key<IT, N> {
+    fn hash<H: core::hash::Hasher>(&self, state: &mut H) {
+        #[cfg(feature = "runtime_checks")]
+        self.owner_id.hash(state);
+        self.index.hash(state);
+        self._item_marker.hash(state);
+    }
+}
+
 impl<IT, const N: usize> Key<IT, N> {
     fn new(owner: &Slots<IT, N>, idx: usize) -> Self {
         Self {
@@ -153,11 +208,17 @@ impl<IT, const N: usize> Key<IT, N> {
 ///  - `N` is the number of slots.
 ///
 /// For more information, see the [module level documentation](./index.html)
-#[derive(Default)]
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct Slots<IT, const N: usize> {
     #[cfg(feature = "runtime_checks")]
     id: usize,
     inner: UnrestrictedSlots<IT, N>,
+}
+
+impl<IT, const N: usize> Default for Slots<IT, N> {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 #[cfg(feature = "runtime_checks")]

@@ -52,6 +52,7 @@ use crate::private::Entry;
 ///  - `N` is the number of slots.
 ///
 /// For more information, see the [module level documentation](crate::unrestricted)
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
 pub struct UnrestrictedSlots<IT, const N: usize> {
     items: [Entry<IT>; N],
     next_free: usize,
