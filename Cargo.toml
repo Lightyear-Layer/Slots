@@ -1,6 +1,6 @@
 [package]
 name = "slots"
-version = "0.4.0"
+version = "1.1.0"
 license = "MIT"
 repository = "https://github.com/bugadani/Slots"
 description = "Fixed size data structure with constant-time operations"
